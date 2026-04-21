@@ -180,10 +180,21 @@ def render_video(
     if not ffmpeg:
         raise RuntimeError("ffmpeg was not found on PATH.")
 
+    subtitle_filename = subtitle_path.as_posix()
+    for old, new in (
+        ("\\", r"\\"),
+        (":", r"\:"),
+        (",", r"\,"),
+        ("'", r"\'"),
+        ("[", r"\["),
+        ("]", r"\]"),
+    ):
+        subtitle_filename = subtitle_filename.replace(old, new)
+
     vf = (
         f"scale={width}:{height}:force_original_aspect_ratio=decrease,"
         f"pad={width}:{height}:(ow-iw)/2:(oh-ih)/2:color=black,"
-        f"subtitles='{subtitle_path.as_posix()}'"
+        f"subtitles=filename='{subtitle_filename}'"
     )
     command = [
         ffmpeg,
