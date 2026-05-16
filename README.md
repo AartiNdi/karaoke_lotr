@@ -79,13 +79,13 @@ ffmpeg -filters 2>&1 | grep -E 'subtitles| ass '
 
 ```mermaid
 flowchart TD
-    A["Start: run `python3 poem_video.py ...`"] --> B["main()"]
+    A["Start: run python3 poem_video.py ..."] --> B["main()"]
     B --> C["build_parser()"]
     C --> D["parse_args()"]
     D --> E{"args.command value?"}
 
-    E -->|"`template` from `python3 poem_video.py template ...`"| F["run_template(args)"]
-    E -->|"`render` from `python3 poem_video.py render ...`"| G["run_render(args)"]
+    E -->|template command| F["run_template(args)"]
+    E -->|render command| G["run_render(args)"]
 
     F --> H["read_poem_stanzas(args.poem)"]
     H --> I{"Audio duration available?"}
