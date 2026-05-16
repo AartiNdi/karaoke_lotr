@@ -175,6 +175,7 @@ def render_video(
     width: int,
     height: int,
     fps: int,
+    blur: float,
 ) -> None:
     ffmpeg = shutil.which("ffmpeg")
     if not ffmpeg:
@@ -191,11 +192,14 @@ def render_video(
     ):
         subtitle_filename = subtitle_filename.replace(old, new)
 
-    vf = (
-        f"scale={width}:{height}:force_original_aspect_ratio=decrease,"
-        f"pad={width}:{height}:(ow-iw)/2:(oh-ih)/2:color=black,"
-        f"subtitles=filename='{subtitle_filename}'"
-    )
+    filters = [
+        f"scale={width}:{height}:force_original_aspect_ratio=decrease",
+        f"pad={width}:{height}:(ow-iw)/2:(oh-ih)/2:color=black",
+    ]
+    if blur > 0:
+        filters.append(f"gblur=sigma={blur}")
+    filters.append(f"subtitles=filename='{subtitle_filename}'")
+    vf = ",".join(filters)
     command = [
         ffmpeg,
         "-y",
@@ -270,6 +274,12 @@ def build_parser() -> argparse.ArgumentParser:
     render_parser.add_argument("--fps", type=int, default=30, help="Video fps. Default: 30.")
     render_parser.add_argument("--font", default="Georgia", help="Subtitle font name.")
     render_parser.add_argument("--font-size", type=int, default=48, help="Subtitle font size.")
+    render_parser.add_argument(
+        "--blur",
+        type=float,
+        default=0.0,
+        help="Gaussian blur sigma for the background image. Default: 0.",
+    )
 
     return parser
 
@@ -316,6 +326,7 @@ def run_render(args: argparse.Namespace) -> int:
             width=args.width,
             height=args.height,
             fps=args.fps,
+            blur=args.blur,
         )
 
     print(f"Wrote video to {args.output}")

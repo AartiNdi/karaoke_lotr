@@ -51,6 +51,7 @@ Optional render settings:
 - `--width 1080 --height 1920` for vertical video
 - `--font "Helvetica"`
 - `--font-size 56`
+- `--blur 12` to lightly blur the background image before subtitles are added
 
 ### Requirements
 
